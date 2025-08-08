@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анкета персонажа | Дом</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=EB+Garamond:wght@400;500;600&display=swap');
+        
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background-color: #f5f0e6;
+            color: #3a3226;
+            background-image: url('https://www.transparenttextures.com/patterns/old-paper.png');
+            line-height: 1.6;
+        }
+        
+        .book-page {
+            background-color: #f8f3e9;
+            background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+            border: 1px solid #d4c9b1;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1), 
+                        inset 0 0 50px rgba(0,0,0,0.1),
+                        0 0 0 1px #fff,
+                        0 0 0 10px #f5f0e6,
+                        0 0 0 11px #d4c9b1;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .book-page::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, rgba(244,232,208,0.1) 0%, rgba(244,232,208,0) 20%),
+                        linear-gradient(0deg, rgba(244,232,208,0.1) 0%, rgba(244,232,208,0) 20%);
+            pointer-events: none;
+        }
+        
+        .book-page::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" stitchTiles="stitch"/><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0.05 0"/></filter><rect width="100%" height="100%" filter="url(%23noise)"/></svg>');
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        
+        .header-font {
+            font-family: 'EB Garamond', serif;
+            font-weight: 600;
+        }
+        
+        .stain {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            background: radial-gradient(circle, transparent 30%, #8b5a2b 100%);
+            pointer-events: none;
+        }
+        
+        .handwritten {
+            font-family: 'Dancing Script', cursive;
+        }
+        
+        .underline-wave {
+            display: inline-block;
+            position: relative;
+        }
+        
+        .underline-wave::after {
+            content: "";
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 4" preserveAspectRatio="none"><path d="M0,2 Q5,0 10,2 T20,2" fill="none" stroke="%238b5a2b" stroke-width="0.5"/></svg>') repeat-x;
+            background-size: 20px 4px;
+        }
+        
+        .tab {
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab:hover {
+            border-bottom-color: #8b5a2b;
+        }
+        
+        .tab.active {
+            border-bottom-color: #8b5a2b;
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .border-vintage {
+            border: 1px solid #d4c9b1;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background-color: #e0d6c2;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5a2b, #a67c52);
+            border-radius: 3px;
+            transition: width 1s ease-in-out;
+        }
+        
+        .note-pin {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            width: 16px;
+            height: 16px;
+            background-color: #c0b59f;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .note-pin::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 10px;
+            height: 10px;
+            background-color: #e0d6c2;
+            border-radius: 50%;
+        }
+        
+        .sticky-note {
+            position: relative;
+            background-color: #f9f3d9;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+            transform: rotate(-1deg);
+            border: 1px solid #e0d6c2;
+        }
+        
+        .ink-blot {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(139,90,43,0.1) 0%, rgba(139,90,43,0) 70%);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-12">
+    <!-- Ink blots (random stains) -->
+    <div class="ink-blot" style="top: 10%; left: 15%; width: 120px; height: 120px;"></div>
+    <div class="ink-blot" style="top: 70%; right: 20%; width: 80px; height: 80px;"></div>
+    <div class="ink-blot" style="bottom: 10%; left: 30%; width: 150px; height: 150px;"></div>
+    
+    <!-- Main Book Page -->
+    <div class="book-page max-w-4xl mx-auto p-8 md:p-12 relative">
+        <!-- Random stains -->
+        <div class="stain" style="width: 150px; height: 150px; top: -50px; right: -50px;"></div>
+        <div class="stain" style="width: 200px; height: 200px; bottom: -70px; left: -30px;"></div>
+        
+        <!-- Header -->
+        <header class="mb-8 text-center relative">
+            <h1 class="text-4xl md:text-5xl font-bold header-font text-amber-900 mb-2">Болотница</h1>
+            <p class="text-xl text-amber-800 italic">"Проще утонуть в диких топях"</p>
+            
+            <div class="flex justify-center space-x-6 mt-4">
+                <div class="text-center">
+                    <p class="text-sm text-amber-800">Стая</p>
+                    <p class="text-lg font-medium text-amber-900">Апаты</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-sm text-amber-800">Локация</p>
+                    <p class="text-lg font-medium text-amber-900">1 комната</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-sm text-amber-800">Возраст</p>
+                    <p class="text-lg font-medium text-amber-900">17 лет</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-sm text-amber-800">Пол</p>
+                    <p class="text-lg font-medium text-amber-900">Ж</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-sm text-amber-800">Местоимения</p>
+                    <p class="text-lg font-medium text-amber-900">Она/ее</p>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column -->
+            <div class="lg:col-span-1 space-y-8">
+                <!-- Character Image -->
+                <div class="border-vintage overflow-hidden relative">
+                    <img src="https://i.yapx.ru/aMVTy.png" alt="Болотница" class="w-full h-auto">
+                    <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                        <h3 class="text-lg font-bold text-white">Болотница. **.**.**** г.</h3>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="border-vintage p-6 relative">
+                    <div class="note-pin"></div>
+                    <h2 class="text-2xl font-bold mb-4 header-font text-amber-900 border-b border-amber-200 pb-2">Характеристики</h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-1 text-sm">
+                                <span class="font-medium">Коммуникабельность</span>
+                                <span class="text-amber-800">14/100</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 14%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1 text-sm">
+                                <span class="font-medium">Мечтательность</span>
+                                <span class="text-amber-800">100/100</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1 text-sm">
+                                <span class="font-medium">Выживание</span>
+                                <span class="text-amber-800">81/100</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 81%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1 text-sm">
+                                <span class="font-medium">Интеллект</span>
+                                <span class="text-amber-800">73/100</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 73%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Current Form -->
+                <div class="border-vintage p-6 relative">
+                    <h2 class="text-2xl font-bold mb-4 header-font text-amber-900 border-b border-amber-200 pb-2">Особенности</h2>
+                    <div class="space-y-2">
+                        <div class="flex items-start">
+                            <span class="text-amber-700 mr-2">•</span>
+                            <span>Ходок</span>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-amber-700 mr-2">•</span>
+                            <span>Частичная слепота</span>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- Закрытие левой колонки -->
+            
+            <!-- Right Column -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- Tabs Navigation -->
+                <div class="flex space-x-4 border-b border-amber-200">
+                    <div class="tab pb-2 active" data-tab="bio">Биография</div>
+                    <div class="tab pb-2" data-tab="skills">Навыки</div>
+                    <div class="tab pb-2" data-tab="forms">Особенности</div>
+                    <div class="tab pb-2" data-tab="equipment">Личные вещи</div>
+                </div>
+                
+                <!-- Tab Contents -->
+                <div class="tab-content active" id="bio">
+                    <div class="border-vintage p-6 relative">
+                        <h2 class="text-2xl font-bold mb-4 header-font text-amber-900 border-b border-amber-200 pb-2">Биография</h2>
+                        
+                        <div class="sticky-note p-4 mb-6">
+                            <p class="text-sm italic text-amber-900">"Опять шум, это наяву или снова мысли кричат?"</p>
+                        </div>
+                        
+                        <p class="mb-4 text-amber-900">Какой-то интересной истории нет. Девушка попала в интернат для детей инвалидов только из-за нежелания отца разбираться, что творится у нее в голове. А тут еще и прогнозы на полную слепоту в скором времени.</p>
+                        
+                        <p class="mb-4 text-amber-900">Её внутренний мир всегда был богаче внешнего. С детства она предпочитала уединение шумным компаниям, находила утешение в своих мыслях и фантазиях.</p>
+                        
+                        <div class="border-vintage p-4 my-6 bg-amber-50">
+                            <p class="text-sm italic text-amber-800">Из записей Болотницы:</p>
+                            <p class="text-sm text-amber-900 mt-1">"Иногда мне кажется, что я живу в двух мирах одновременно. В одном - эти стены, коридоры, голоса. В другом - бескрайние болота, тишина и покой."</p>
+                        </div>
+                        
+                        <p class="mb-4 text-amber-900">Со временем она научилась существовать в обоих мирах, хотя предпочтение всегда отдавала своему внутреннему убежищу. Именно там она чувствовала себя по-настоящему свободной.</p>
+                        
+                         <p class="text-sm italic text-amber-800">Интересный факт:<p class="text-sm text-amber-900 mt-1">Как-то заблудилась в изнанке, а когда вернулась на теле уже были тату</p></p>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="skills">
+                    <div class="border-vintage p-6 relative">
+                        <h2 class="text-2xl font-bold mb-4 header-font text-amber-900 border-b border-amber-200 pb-2">Навыки</h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Basic Skills -->
+                            <div>
+                                <h3 class="text-xl font-bold mb-3 header-font text-amber-800">Повседневные</h3>
+                                
+                                <div class="mb-4">
+                                    <div class="flex justify-between mb-1 text-sm">
+                                        <span class="font-medium">Наблюдательность</span>
+                                        <span class="text-amber-800">95/100</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 95%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <div class="flex justify-between mb-1 text-sm">
+                                        <span class="font-medium">Чтение</span>
+                                        <span class="text-amber-800">88/100</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 88%"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <div class="flex justify-between mb-1 text-sm">
+                                        <span class="font-medium">Рукоделие</span>
+                                        <span class="text-amber-800">65/100</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 65%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Special Skills -->
+                            <div>
+                                <h3 class="text-xl font-bold mb-3 header-font text-amber-800">Особые способности</h3>
+                                
+                                <div class="mb-4 p-4 bg-amber-50 rounded-lg border-l-4 border-amber-600">
+                                    <h4 class="font-bold text-amber-900 mb-1">"Уход в себя"</h4>
+                                    <p class="text-sm text-amber-800">Способность полностью абстрагироваться от внешнего мира, погружаясь в свои мысли. Как бы вы не стрались в этот момент достучаться до нее не возможно</p>
+                                </div>
+                                
+                                <div class="mb-4 p-4 bg-amber-50 rounded-lg border-l-4 border-amber-600">
+                                    <h4 class="font-bold text-amber-900 mb-1">"Переменчивость"</h4>
+                                    <p class="text-sm text-amber-800">В какой-то неведомый момент может разговорится так, что не заткнешь.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="forms">
+                    <div class="border-vintage p-6 relative">
+                        <h2 class="text-2xl font-bold mb-4 header-font text-amber-900 border-b border-amber-200 pb-2">Поведенческие особенности</h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Поведение 1 -->
+                            <div class="bg-amber-50 rounded-lg overflow-hidden border border-amber-200">
+                                <div class="bg-gradient-to-r from-amber-700 to-amber-600 p-4">
+                                    <h3 class="text-xl font-bold text-white">В обществе</h3>
+                                    <p class="text-sm text-amber-100">"Лучше помолчу..."</p>
+                                </div>
+                                <div class="p-4">
+                                    <p class="text-amber-900 mb-3">В компании ведет себя тихо и незаметно, предпочитает слушать, а не говорить.</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="px-2 py-1 bg-amber-200 rounded-full text-xs text-amber-900">Молчаливость</span>
+                                        <span class="px-2 py-1 bg-amber-200 rounded-full text-xs text-amber-900">Наблюдательность</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Поведение 2 -->
+                            <div class="bg-amber-50 rounded-lg overflow-hidden border border-amber-200">
+                                <div class="bg-gradient-to-r from-amber-600 to-amber-500 p-4">
+                                    <h3 class="text-xl font-bold text-white">Наедине с собой</h3>
+                                    <p class="text-sm text-amber-100">"Наконец-то тишина..."</p>
+                                </div>
+                                <div class="p-4">
+                                    <p class="text-amber-900 mb-3">В одиночестве раскрывается, позволяя себе мечтать и фантазировать.</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="px-2 py-1 bg-amber-200 rounded-full text-xs text-amber-900">Мечтательность</span>
+                                        <span class="px-2 py-1 bg-amber-200 rounded-full text-xs text-amber-900">Творчество</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="equipment">
+                    <div class="border-vintage p-6 relative">
+                        <h2 class="text-2xl font-bold mb-4 header-font text-amber-900 border-b border-amber-200 pb-2">Личные вещи</h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Книги -->
+                            <div>
+                                <h3 class="text-xl font-bold mb-3 header-font text-amber-800">Книги</h3>
+                                
+                                <div class="mb-4 p-4 bg-amber-50 rounded-lg border-l-4 border-amber-600">
+                                    <h4 class="font-bold text-amber-900 mb-1">"Лес"</h4>
+                                    <p class="text-sm text-amber-800">Потрепанная книга, единственная весомая вещь, которую отец дал девушке перед тем, как оставить ее</p>
+                                </div>
+                                
+                                <div class="mb-4 p-4 bg-amber-50 rounded-lg border-l-4 border-amber-600">
+                                    <h4 class="font-bold text-amber-900 mb-1">Тетрадь с рисунками</h4>
+                                    <p class="text-sm text-amber-800">Заполнена набросками растений, животных и воображаемых существ.</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Личные предметы -->
+                            <div>
+                                <h3 class="text-xl font-bold mb-3 header-font text-amber-800">Предметы</h3>
+                                
+                                <div class="mb-4 p-4 bg-amber-50 rounded-lg border-l-4 border-amber-600">
+                                    <h4 class="font-bold text-amber-900 mb-1">Оберег - Чертог Бусла</h4>
+                                    <p class="text-sm text-amber-800">Достался от матери в детстве. Хранит как зеницу ока и не дай богам кто-то его тронет</p>
+                                </div>
+                                
+                                <div class="mb-4 p-4 bg-amber-50 rounded-lg border-l-4 border-amber-600">
+                                    <h4 class="font-bold text-amber-900 mb-1">Перочинный нож</h4>
+                                    <p class="text-sm text-amber-800">Используется для резки бумаги и вырезания фигурок из дерева.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="mt-12 text-center text-amber-700 text-sm">
+            <p>Запись из личного дневника обитателя Дома</p>
+            <p class="mt-1">Страница подверглась воздействию времени и множества рук</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // Progress bar animation
+        document.querySelectorAll('.progress-fill').forEach(bar => {
+            const width = bar.style.width;
+            bar.style.width = '0';
+            setTimeout(() => {
+                bar.style.width = width;
+            }, 100);
+        });
+        
+        // Create random stains
+        function createRandomStains() {
+            const container = document.querySelector('.book-page');
+            for (let i = 0; i < 5; i++) {
+                const stain = document.createElement('div');
+                stain.className = 'stain';
+                
+                const size = Math.random() * 100 + 50;
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                const opacity = Math.random() * 0.1 + 0.05;
+                
+                stain.style.width = `${size}px`;
+                stain.style.height = `${size}px`;
+                stain.style.left = `${left}%`;
+                stain.style.top = `${top}%`;
+                stain.style.opacity = opacity;
+                
+                container.appendChild(stain);
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            createRandomStains();
+        });
+    </script>
+</body>
+</html>
